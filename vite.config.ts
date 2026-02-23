@@ -9,27 +9,29 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
   plugins: [
-    // 1. Router always first
     VueRouter({
       routesFolder: 'src/pages',
       dts: 'src/typed-router.d.ts',
     }),
-    // 2. Vue plugin
     vue(),
     vueDevTools(),
-    // 4. PWA Plugin (Moved inside the plugins array)
     VitePWA({
-      filename: 'manifest.json',
       registerType: 'autoUpdate',
+      injectRegister: 'auto', // Crucial for auto-registration
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'mask-icon.svg'],
       devOptions: {
-        enabled: true
+        enabled: true, // Allows you to test PWA in dev mode
+        type: 'module'
       },
       manifest: {
+        id: '/',
+        start_url: '/',
         name: 'My Awesome Vue App',
         short_name: 'VuePWA',
         description: 'My Progressive Web App built with Vite and Vue',
         theme_color: '#ffffff',
+        background_color: '#ffffff',
+        display: 'standalone',
         icons: [
           {
             src: 'pwa-192x192.png',
@@ -40,13 +42,24 @@ export default defineConfig({
             src: 'pwa-512x512.png',
             sizes: '512x512',
             type: 'image/png'
+          },
+          {
+            src: 'pwa-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable' // Good for Android support
           }
         ],
-       
-      }
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,ico}'], // Ensures assets are cached
+        cleanupOutdatedCaches: true,
+        clientsClaim: true,
+      },
     }),
   ],
   server: {
+    host: true,
     allowedHosts: true,
   },
   resolve: {
